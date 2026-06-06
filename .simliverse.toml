@@ -1,0 +1,16 @@
+# SimLiverse Project Configuration
+api_url = "http://localhost:8000"
+api_key = ""
+
+[framework]
+name = "isaac-lab"
+version = "2.1.0"
+
+[hardware]
+gpu_type = "nvidia-tesla-t4"
+gpu_count_per_node = 1
+node_count = 1
+spot = true
+max_runtime_minutes = 60
+region = "us-central1"
+zone = "us-central1-b"

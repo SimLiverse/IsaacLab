@@ -1,29 +1,154 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558
-    // for the documentation about the tasks.json format
-    "version": "2.0.0",
-    "tasks": [
-        {
-            // setup python env
-            "label": "setup_python_env",
-            "type": "shell",
-            "linux": {
-                "command": "${workspaceFolder}/isaaclab.sh -p ${workspaceFolder}/.vscode/tools/setup_vscode.py"
-            },
-            "windows": {
-                "command": "${workspaceFolder}/isaaclab.bat -p ${workspaceFolder}/.vscode/tools/setup_vscode.py"
-            }
-        },
-        {
-            // run formatter
-            "label": "run_formatter",
-            "type": "shell",
-            "linux": {
-                "command": "${workspaceFolder}/isaaclab.sh --format"
-            },
-            "windows": {
-                "command": "${workspaceFolder}/isaaclab.bat --format"
-            }
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "setup_python_env",
+      "type": "shell",
+      "linux": {
+        "command": "${workspaceFolder}/isaaclab.sh -p ${workspaceFolder}/.vscode/tools/setup_vscode.py"
+      },
+      "windows": {
+        "command": "${workspaceFolder}/isaaclab.bat -p ${workspaceFolder}/.vscode/tools/setup_vscode.py"
+      }
+    },
+    {
+      "label": "run_formatter",
+      "type": "shell",
+      "linux": {
+        "command": "${workspaceFolder}/isaaclab.sh --format"
+      },
+      "windows": {
+        "command": "${workspaceFolder}/isaaclab.bat --format"
+      }
+    },
+    {
+      "label": "SimLiverse: Run Current File",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "run",
+        "python ${relativeFile}",
+        "--name",
+        "${fileBasenameNoExtension} | ${input:taskName}"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "echo": true,
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "Submit and launch the current file as a SimLiverse training job"
+    },
+    {
+      "label": "SimLiverse: Run Current File (Include Uncommitted)",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "run",
+        "python ${relativeFile}",
+        "--name",
+        "${fileBasenameNoExtension} | ${input:taskName}",
+        "--include-dirty"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "Auto-pushes uncommitted changes to an ephemeral branch before launching"
+    },
+    {
+      "label": "SimLiverse: Run with Custom Args",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "run",
+        "${input:entrypoint}",
+        "--name",
+        "${input:jobName}"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "Submit a training job with a custom entrypoint command"
+    },
+    {
+      "label": "SimLiverse: Stream Logs",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "logs",
+        "${input:jobId}"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "Stream live logs from a running SimLiverse job"
+    },
+    {
+      "label": "SimLiverse: List Jobs",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "jobs"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "Show recent SimLiverse jobs with status and scores"
+    },
+    {
+      "label": "SimLiverse: Terminate Job",
+      "type": "shell",
+      "command": "sl",
+      "args": [
+        "terminate",
+        "${input:jobId}"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "Force-terminate a running SimLiverse job and purge resources"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "taskName",
+      "description": "Isaac Lab task name (e.g., Isaac-Ant-v0)",
+      "type": "promptString",
+      "default": "Isaac-Ant-v0"
+    },
+    {
+      "id": "entrypoint",
+      "description": "Full entrypoint command",
+      "type": "promptString",
+      "default": "python source/standalone/workflows/rsl_rl/train.py --task Isaac-Ant-v0 --num_envs 4096"
+    },
+    {
+      "id": "jobName",
+      "description": "Human-readable job name",
+      "type": "promptString",
+      "default": "Training Run"
+    },
+    {
+      "id": "jobId",
+      "description": "Job ID (from 'sl jobs' output)",
+      "type": "promptString"
+    }
+  ]
 }
